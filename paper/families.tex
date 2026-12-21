@@ -1,0 +1,400 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=58bp,right=58bp,top=62bp,bottom=62bp]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,booktabs}
+\definecolor{greenink}{HTML}{056B6B}
+\definecolor{ink}{HTML}{182631}
+\definecolor{slate}{HTML}{42596A}
+\usepackage[colorlinks=true,urlcolor=greenink,linkcolor=greenink]{hyperref}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus .3pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{2pt}\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\arraystretch}{1.16}
+\renewcommand{\baselinestretch}{1.04}
+\newcommand{\heading}[2]{\noindent{\color{greenink}\sffamily\bfseries #1}\ \ \ {\sffamily\bfseries\LARGE #2}\par\vspace{4pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\color{greenink}\sffamily\bfseries #1}\par}
+\newcommand{\diagram}[1]{\par\noindent\includegraphics[width=\linewidth]{#1.pdf}\par}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\SAT}{\mathrm{SAT}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\sharpP}{\mathrm{\#P}}
+\newcommand{\br}{\operatorname{bits}}
+\newcommand{\md}{\mathop{\rm mod}}
+\raggedbottom
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont Searching for slow Collatz starts\par}
+\vspace{5pt}
+A standard way to check Collatz is to stop as soon as a number falls below its starting value. If every smaller number is known to reach 1, this one does too. A single calculation can often settle a whole residue class.
+
+Take a fixed pattern of $2^d$ points on the number line. Slide the whole pattern, keeping the distances between points unchanged. Does any $m$-bit start in the pattern avoid a drop for $2m$ steps? We construct patterns for which this question is \textbf{NP-complete}. The entire Boolean formula goes into the amount of the shift.
+
+Keeping those observation times fixed, the same decisions can all occur inside a single block of consecutive integers that first reach 1 together. The block can be chosen before seeing the formula.
+
+\sub{Four starting numbers}
+Write $C(x)=x/2$ for even $x$ and $C(x)=3x+1$ for odd $x$. Count each application of $C$ as one step. Here are four 5,401-bit starts, labeled by the two choices that produce them. One line traces $00$ and the other $10$.
+\diagram{tracks}
+{\small\color{slate}The curves are computed by iteration. At step 3,060 both have 6,218 bits. At the right edge, the two values differ by more than 3,000 binary digits.\par}
+\begin{center}\small
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Choices & First step below start & Bits at step 5,401 & Parity\\
+\midrule
+$00,\ 11$ & 3,878 & 3,877 & even\\
+$10,\ 01$ & later than 12,000 & 6,899 & odd\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The long climbs pick out exclusive OR, $(a\lor b)\land (\neg a\lor\neg b)$. Move all four starts by the same amount and they can pick out AND instead. The construction works for every conjunction of clauses and gives one distinct start per assignment. It never needs to find a satisfying assignment to build the set.
+
+\sub{What the sum reveals}
+Add the four values at step 5,401. Divide by $3^{2669}\cdot 2^{2668}$ and discard the fractional part. The answer is two, the number of satisfying assignments. The same rule, with a divisor determined by the dimensions, works for every formula.
+
+\newpage
+\heading{1}{One translation for each formula}
+Fix $d\ge1$. For a vector $u=(u_0,\dots,u_{d-1})$ of bits put
+\[
+ B=2^{23}, \qquad H=3^{13},\qquad
+ P_d(u)=\sum_{i=0}^{d-1} B^i H^{d-1-i}u_i .
+\]
+The ratio $B/H$ exceeds five. Each weight is larger than the sum of all smaller ones, so the $2^d$ points are distinct and can be decoded greedily. Also $P_d(u)<B^d$, by summing the geometric series. A family has the form
+\[
+                  x_u=A+D P_d(u),\qquad A,D>0.                 \tag{1}
+\]
+For $d=2$ the offsets from $A$ are $0,DH,DB,D(H+B)$. The rows below use the same $D$. Each is drawn relative to its own first point.
+\diagram{points}
+
+\textbf{Theorem 1.} Let $f$ be a conjunction of $c\ge1$ clauses on an explicit list of $d$ variables. A clause is an OR of literals, possibly empty. Set
+\[
+             M=(d+1)c,\qquad m=900M+1,\qquad K=399M .
+\]
+There are polynomial-time constructions of $D=D(d,c)$ and $A=A(f)$ with the following properties, simultaneously for every $u$. Each $x=x_u$ is odd, has $m$ bits and satisfies $x\equiv3\pmod {3^{40M}}$.
+\begin{itemize}
+\setlength{\itemsep}{4pt}
+\item If $f(u)=1$, then $C^j(x)>x$ for $1\le j\le2000M$. At step $m$, the value is odd and greater than $2^{225M+1}x$.
+\item If $f(u)=0$, then $C^j(x)<x$ for some $j\le649M$. At step $m$, the value is even and less than $x/2^{225M+1}$.
+\end{itemize}
+The same construction works at every higher scale in the following sense. Let $y\ge 2^K$ satisfy $y\equiv x_u\pmod{2^K}$. If $f(u)=1$ then $y$ stays above its start through $1000M$ steps. Otherwise $y$ falls below its start by step $649M$. The $2^d$ residue classes are distinct.
+
+\sub{Every labeling occurs}
+The reaction to a translation can be arbitrary. Fix $c=2^d$. For each vector $v$ that should drop, take the clause that is false only at $v$. For each vector that should climb, take a tautology. This labels all $2^d$ points as requested. A general truth table takes exponential space in $d$. A short clause list uses only the rows it needs.
+
+\newpage
+\heading{2}{The decision problems}
+Let $\ell(x)=1+\lfloor\log_2 x\rfloor$ and let $\tau(x)$ be the stopping time [4], the first positive step at which $C^j(x)<x$, or infinity if there is none. We keep iterating $C$ after a drop. In these three problems the input is $d$ in unary and $A,D$ in binary, and $x$ ranges over (1).
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Does some start satisfy\ldots & Test on that start\\
+\midrule
+Late first descent & $\tau(x)>2\ell(x)$\\
+Net growth & $C^{\ell(x)}(x)>x$\\
+Odd output & $C^{\ell(x)}(x)\equiv1\pmod2$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\textbf{Corollary 2.} Each problem is NP-complete. Counting the starts that pass any one test is $\sharpP$-complete. Certifying that every start falls by its own deadline is coNP-complete.
+
+A witness is $u$. The start has at most $O(\ell(A)+\ell(D)+d)$ bits. A step adds at most two bits, so a direct check takes polynomial time. Each start has just one witness. Conversely, Theorem 1 makes each test agree with $f$ on every assignment. This is a parsimonious reduction from CNF satisfiability. For the counting version, a Boolean verifier circuit can be written as clauses with one extra variable per gate. Enforce the truth table of each gate and require the output to be true. Each accepting input has exactly one extension, proving the claimed counting hardness [1, 2].
+
+\sub{What goes into the translation}
+The entire spacing can be fixed in advance. Use only shapes with $c=2d$. Given $A$ alone, infer $d\ge1$ from
+\[
+                          \ell(A)=1800d(d+1)+1 .
+\]
+Use $D(d,2d)$ from (5) as the fixed scale for that length. Reject other lengths, returning zero for counts. This restricted version retains each classification.
+
+Indeed, given a formula with $v$ variables and $r$ clauses, take $d=\max(1,v,r)$. Fix each new variable to false with a unit clause, then fill to $2d$ clauses with tautologies. The count is unchanged. Since $P_d(0)=0$, the constructed $A$ has exactly the required length.
+
+\sub{Why the gaps in the pattern matter}
+The pattern is built around the arithmetic of $T$, the shortcut map defined next. An interval or a full progression can contain other starts that pass \emph{regardless} of the formula. We give an explicit example in Section 5.
+
+A polynomial-time algorithm for any of these searches on all input families would imply \mbox{$\mathrm P=\NP$}. Following one specified start for the stated time is easy. Even a proof that all starts eventually reach 1 would leave open how to find the slow ones in a given family.
+
+\newpage
+\heading{3}{Three states inside the ordinary map}
+For the construction it helps to combine an odd step and the halving that follows it. Put $T(x)=x/2$ for even $x$ and $T(x)=(3x+1)/2$ for odd $x$. Write $s_j(x)$ for the number of odd departures in the first $j$ steps of $T$. Thus
+\[
+            T^j(x)=C^{j+s_j(x)}(x).
+\]
+Adding $2^j a$ to $x$ leaves all $j$ parities unchanged and adds $3^{s_j(x)}a$ to $T^j(x)$. This follows by induction. Stérin [3] uses blocks with equal odd counts to implement permutations on one trajectory. Here the blocks also have to work in pairs. Their inputs differ by one and both use the same output origin. This makes every occurrence of a variable contribute the same bit in the same way.
+
+\sub{Reading one literal}
+Represent the state of a clause by an offset from a common origin. Offset $0$ means still waiting for a true literal, $2$ means the clause has been satisfied, and $6$ means an earlier clause has failed. The last two columns list the output offsets in input order $0,2,6$.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrcc@{}}
+\toprule
+Instruction & $r$ & $w$ & $b=0$ & $b=1$\\
+\midrule
+Absent & 815484 & 154991 & $(0,2,6)$ & $(0,2,6)$\\
+Positive & 254203 & 48314 & $(0,2,6)$ & $(2,2,6)$\\
+Negative & 7257032 & 1379261 & $(2,2,6)$ & $(0,2,6)$\\
+Always true & 75964 & 14438 & $(2,2,6)$ & $(2,2,6)$\\
+Close clause & 3777 & 722 & $(6,0,6)$ & ---\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Precisely, if the table sends $i$ to $i'$, then
+\[
+    s_{23}(r+b+i)=13,\qquad T^{23}(r+b+i)=w+i'.               \tag{2}
+\]
+Set $b=0$ when closing a clause. All 27 identities follow by integer iteration. For example $254203$ and $254204$ go to $48314$ and $48316$ in 36 ordinary steps. The bit adds one to the \emph{input} origin even in an absent slot. The output origin $w$ is independent of that bit.
+
+\sub{Reading the whole formula}
+Represent each clause by a row of $d$ instructions in variable order and one close. Remove repeated literals and use an always-true instruction for a tautological clause. Every slot of an empty clause is absent. Begin at offset $0$. A row with a true literal resets $2$ to $0$ on closing. A row with none sends $0$ to $6$, which then persists. The final offset is $0$ exactly for a satisfying assignment. All runs take $M$ instructions and use $13M$ odd departures.
+
+\newpage
+\heading{4}{Why every formula uses the same spacing}
+Use the integers
+\[
+ R=237M,\quad h=R+23M=260M,\quad t=539M+1,\quad
+ Q=2^{h+t}.
+\]
+Work modulo $Q$ and set $F=B H^{-1}$. All inverses below exist because their denominators are odd. Number the instructions from $0$ to $M-1$. Start at $v_M=-6$ and work backwards,
+\[
+                  v_j=r_j+b_j+F(v_{j+1}-w_j).                 \tag{3}
+\]
+If the current input is $v_j+i$ modulo $2^{23+l}$, its next value after 23 shortcuts is $v_{j+1}+i'$ modulo $2^l$, for $23+l\le h+t$. Indeed, the added multiple of $2^{23}$ in (3) moves the output in (2) by $v_{j+1}-w_j$ modulo $2^l$. Each instruction therefore uses up 23 known bits.
+
+\sub{An initial climb}
+Prescribe the residue of $x$ by
+\[
+                x\equiv 2^R 3^{-R}(v_0+1)-1\pmod Q .          \tag{4}
+\]
+The initial $R$ shortcuts are odd, since $2^R\mid x+1$. Iteration gives $2^R(T^R(x)+1)=3^R(x+1)$. Thus $T^R(x)\equiv v_0$ modulo $2^{23M+t}$. After (3) the value $z=T^h(x)$ is $-6$ or $0$ modulo $2^t$ according as the formula is true or false. Either way $s_h=250M$.
+
+\sub{Collecting the repeated bits}
+Let $a_0$ be (4) for the all-zero assignment. Bit $u_i$ occurs with coefficient one at each position $i+(d+1)j$, $0\le j<c$. Unrolling (3) gives
+\[
+         v_0(u)-v_0(0)=\left(\sum_{j=0}^{c-1}F^{(d+1)j}\right)\sum_{i=0}^{d-1} F^i u_i .
+\]
+Since $\sum_i F^i u_i=H^{1-d}P_d(u)$ modulo $Q$, equation (4) is $x\equiv a_0+D_0P_d(u)$, where
+\[
+               D_0=2^R 3^{-R} H^{1-d}\sum_{j=0}^{c-1} F^{(d+1)j}.
+\]
+Put $U=3^{40M}$, $N=QU$ and $L=2^{900M}$. Write $[a,b]$ for the least nonnegative integer congruent to $a$ modulo $Q$ and $b$ modulo $U$. Choose
+\[
+        A=L+[a_0-L,3-L],\qquad D=N+[D_0,0].                 \tag{5}
+\]
+As $U<2^{64M}$, $d<M$ and $P_d<B^d$, we get $0\le x-L<N(1+2B^d)<2^{890M+1}$. The extra congruence illustrates the restriction on starts in Section 7. Equations (3)--(5) use $O(M)$ operations on $O(M)$-bit residues, with powers and inverses by repeated squaring and Euclid. Reducing after each operation gives polynomial bit cost.
+
+\newpage
+\heading{5}{From a residue to a first descent}
+The table fixes both the number of shortcuts and the time on the ordinary clock. The elementary estimate
+\[
+           3^{s_j}x\ \le\ 2^j T^j(x)\ <\ 3^{s_j}(x+2^j)       \tag{6}
+\]
+follows by induction on $j$. Each odd departure contributes one additional positive term to the numerator. Any intermediate value $3y+1$ exceeds the following shortcut value.
+
+\sub{A failed clause}
+At ordinary step $510M$ the value $z$ is divisible by $2^t$. The next $t$ steps are halvings. Bound $z$ by (6) at $j=h$ and divide by $2^{139M}$ to obtain
+\[
+       C^{649M}(x)<\frac{2\cdot3^{250M}}{2^{399M}}\,x<x
+       \qquad(x\ge 2^{260M}).
+\]
+Here $2\cdot3^{250}<2^{399}$. At $m=900M+1$ the orbit has taken $390M+1$ of these halvings. The result is even, and (6) gives $2^{225M+1}C^m(x)<x$ since $2\cdot3^{250}<2^{425}$.
+
+\sub{No failed clause}
+Now $z\equiv-6\pmod{2^t}$. Its first four shortcuts take $16a+10$ to $3a+2$, using just one odd departure. Since $T^4(z)+1=3(z+6)/16$, the following $t-4$ shortcuts are all odd. At
+\[
+          j=455M+2,\qquad s_j=445M-1,\qquad j+s_j=m
+\]
+we are inside this odd run. The result is odd. From (6),
+\[
+ C^m(x)\ \ge\ \frac{3^{445M-1}}{2^{455M+2}}x\ >\ 2^{225M+1}x ,
+\]
+where $M\ge2$ and $3^{443}>2^{682}$ suffice.
+
+The first $R$ shortcuts increase. Through shortcut $h+4$ we retain the gain $3^{237M}>2^{260M+4}$. The odd run increases again. By its end there have been $250M+1+(t-4)=789M-2\ge787M$ odd departures. Even if every remaining ordinary step were a halving, there could be at most $1213M$ halvings in all by step $2000M$. Since $3^{787}>2^{1213}$, no descent is possible that early.
+
+\sub{When only the bottom $K$ bits are retained}
+The same calculation uses $t'=K-h=139M$ in place of $t$. The failure bound still applies. A success gives $389M-3\ge387M$ odd departures by the end of the shorter run, and $3^{387}>2^{613}$ suffices through ordinary step $1000M$. This proves the bounds in Theorem 1.
+
+\sub{Why filling the gaps fails}
+Let $d\ge2$. The integer $A+2DH^{d-1}$ lies between two points of (1). By (3)--(5) it corresponds to adding $2$ in the first slot of every row and zero in the rest. Arriving at the first instruction with offset $0$ and adding $2$ is the same as arriving with offset $2$ and bit zero. The table preserves $2$ until the close resets it to $0$. Every clause therefore passes, even an empty one. This is why filling the gaps would spoil the reduction.
+
+\newpage
+\heading{6}{An infinite question with a short witness}
+A common sieve in Collatz verification [4, 5] groups starts by their low binary digits. For a residue $b$ modulo $2^k$ define
+\[
+ \mathcal S_k(b)\quad\Longleftrightarrow\quad
+           3^{s_j(b)}>2^j\quad(1\le j\le k).
+\]
+The first $k$ shortcut parities are constant on the class. Equality of the two powers is impossible for $j>0$.
+
+\textbf{Lemma 3.} A class has arbitrarily large \emph{finite} first descent times among arbitrarily large starts if and only if $\mathcal S_k(b)$ holds.
+
+\textit{Proof.} If the test fails at $j$, then $3^{s_j}\le2^j-1$. For $x\ge2^{2k}$ the upper bound in (6) is at most $(2^j-1)(x+2^j)<2^j x$. Thus all such starts drop within $2k$ ordinary steps.
+
+Conversely, suppose the test passes. The first $k$ shortcuts keep the value strictly above the start. As we vary $x=b+2^k a$, the value after $k$ shortcuts varies by the odd stride $3^{s_k}$. We may therefore prescribe the low $r$ bits of $T^k(x)$. Choose all ones to obtain $r$ more increasing shortcuts.
+
+Put $q=k+r$. Keeping the first $q$ parities, use the same odd-stride argument to make $T^q(x)$ divisible by $2^{2q+1}$. We may take $x$ arbitrarily large, in particular $x\ge2^q$. Equation (6) gives $T^q(x)<2\cdot 3^q x\le 2^{2q+1}x$. The subsequent halvings guarantee a finite first descent. \hfill$\square$
+
+\sub{Searching a batch of classes}
+Take the union of the classes $A+DP_d(u)\pmod{2^k}$, where $d,k$ are in unary and $A,D$ in binary. Determining whether the union has unbounded finite first descent times is \textbf{NP-complete}. A certificate is one $u$ passing the lemma. For hardness take $k=K$ in Theorem 1. A satisfying class survives $1000M>2K$ steps on all high lifts, so it passes. A failing class has a uniform bound on all high lifts.
+
+On the constructed instances the classes are distinct. The exact power of two dividing $D$ is $2^R$ by (5). If the first differing bit is $i$, the difference between the two starts is divisible by exactly $2^{R+23i}$, with $R+23i<K$. Each class has density $2^{-K}$ and Theorem 1 settles every member above the first block. The fraction of this union with $\tau>2K$, in natural density relative to the union, is therefore exactly
+\[
+                         \frac{\#\SAT(f)}{2^d}.
+\]
+The lemma allows a different start for each delay. It makes no assertion of a single infinite climb.
+
+\newpage
+\heading{7}{Choosing where the climb ends}
+We can insist that the delayed starts reach 1. More generally, fix \emph{any} positive destination $y$ prime to three. We may also prescribe any residue of the start modulo any power of three. The finite test stays the same.
+
+\textbf{Proposition 4.} Suppose $\mathcal S_k(b)$ holds. Given $g,a,t\ge0$ there are arbitrarily large positive integers $x$ with
+\[
+  x\equiv b\pmod {2^k},\qquad x\equiv a\pmod {3^g},\qquad
+  C^j(x)>x\quad(1\le j\le t)
+\]
+whose ordinary trajectory later visits $y$.
+
+\textit{Proof.} As in Lemma 3, extend the initial word by $t+1$ odd shortcuts. Write $q=k+t+1$ and $s$ for the number of odd departures in the extended word. Choose a positive representative $x_0$ of that binary class with the required ternary residue. Every start $x=x_0+2^q3^g v$, $v\ge0$, follows the same word and
+\[
+                T^q(x)=z+3^{s+g}v,\qquad z=T^q(x_0).
+\]
+Here $z$ is prime to three. The final shortcut is odd. The powers of two run through every unit modulo $3^{s+g}$, so choose $e$ arbitrarily large with $2^e y\equiv z\pmod{3^{s+g}}$. Taking $v=(2^e y-z)/3^{s+g}$ leaves exactly $e$ halvings to $y$. \hfill$\square$
+
+For the order fact, $4^{3^j}=1+3^{j+1}w_j$ with $w_j\equiv1\pmod3$, by cubing. Starting with order two modulo 3, the order of 2 triples at each lift. The general result that arithmetic progressions have predecessors of every target prime to three also follows from [6, Theorem 4.1].
+
+\sub{Three examples in the class $15\bmod 24$}
+All three starts have three initial odd shortcuts, drop at ordinary step eight, and then visit their respective destinations.
+\begin{center}\small
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+Start & Value at step six & Halvings & Destination\\
+\midrule
+10,424,999,137,431 & $2^{45}$ & 45 & 1\\
+6,213,783 & $5\cdot 2^{22}$ & 22 & 5\\
+1,113,510,039 & $7\cdot 2^{29}$ & 29 & 7\\
+\bottomrule
+\end{tabular*}
+\end{center}
+In particular, the decision problem in Section 6 remains NP-complete if only starts that reach 1 count. We can keep the restriction $x\equiv3\pmod{3^{40M}}$ from (5) throughout. There is no need to give a large returning integer as the witness. The $d$ bits of $u$ suffice.
+
+\newpage
+\heading{8}{Counting by adding heights}
+Write $I=\sum_u x_u$ and $Z=\sum_u C^m(x_u)$. If the formula is unsatisfiable, then $2^{225M+1}Z<I$. If it has even one solution, then
+\[
+                   Z > 2^{225M+1}\cdot2^{900M} \ge 2^{224M} I ,
+\]
+since $I<2^d\cdot2^{900M+1}$ and $d<M$. Thus even an estimate of $Z$ within a multiplicative factor of $2^{\lfloor m/5\rfloor}$ would decide satisfiability by comparison with $I$. Each weight in (1) appears in half the starts, so $I$ takes polynomial time to compute.
+
+\textbf{Theorem 5.} With $Y=3^{445M-1}\cdot 2^{445M-2}$, the number of satisfying assignments is precisely $\lfloor Z/Y\rfloor$.
+
+\textit{Proof.} Set $E=2^{-8M}Y$. On a success, (6) at $j=455M+2$ gives
+\[
+   Y\le C^m(x)< Y\left(1+\frac{2^{890M+1}+2^{455M+2}}{2^{900M}}\right)
+      \le Y+E.
+\]
+On a failure $C^m(x)<2^{675M}<E$, using $3^{445M-1}>2^{455M+2}$. Each summand contributes its truth value times $Y$ plus a nonnegative error at most $E$. Even $2^d$ such errors sum to less than $Y$. \hfill$\square$
+
+Consequently the sum is $\sharpP$-complete under polynomial-time metric reductions. One call and one division recover the count. For membership, guess $u$ and a nonnegative integer strictly below its final value, using a fixed polynomial number of bits with leading zeros. This gives exactly $Z$ accepting witnesses. For general inputs define $Z=\sum_u C^{\ell(x_u)}(x_u)$.
+
+\sub{Shifting by one block}
+There is a second way to recover the count. Let $o_m(x)$ count odd departures during $m$ ordinary steps. For every $x$ and every $v\ge0$,
+\[
+              C^m(x+2^m v)=C^m(x)+6^{o_m(x)}v .              \tag{7}
+\]
+Indeed all $m$ parities agree. There are $m-o_m(x)$ halvings, leaving a factor $2^{o_m(x)}$ in the difference along with the factor $3^{o_m(x)}$.
+
+Let $Z_v=\sum_u C^m(x_u+2^m v)$. By Section 5 the odd count takes only two values. With $a=250M$, $b=445M-1$ and $s=\#\SAT(f)$, we obtain
+\[
+             \boxed{Z_{v+1}-Z_v=2^d\cdot 6^a+s(6^b-6^a).}     \tag{8}
+\]
+This holds at every $v$, even when the two copies sit inside one interval of consecutive integers that all reach 1 at the same time.
+
+\newpage
+\heading{9}{What the whole block sees}
+Compare (8) with an unfiltered sum. Start anywhere at $a>0$ and take $2^m$ consecutive numbers, or use any odd stride $d$. Put
+\[
+         V_m(a,d)=\sum_{i=0}^{2^m-1} C^m(a+di).
+\]
+\textbf{Theorem 6.} Regardless of $a$ and $d$,
+\[
+       V_m(a+2^m,d)-V_m(a,d)=\frac{10\cdot 4^m-3(-3)^m}{7}.      \tag{9}
+\]
+\textit{Proof.} By (7) the change at position $x$ is $J_m(x)=6^{o_m(x)}$, periodic modulo $2^m$. Odd stride lists every residue once. Denote the sum over the residues by $F_m$. Then $F_0=1$, $F_1=7$ and for $m\ge2$
+\[
+          J_m(2u)=J_{m-1}(u),\qquad
+          J_m(2u+1)=6J_{m-2}(3u+2).
+\]
+In the second sum $3u+2$ lists every residue modulo $2^{m-2}$ twice. Hence $F_m=F_{m-1}+12F_{m-2}$, giving (9). \hfill$\square$
+
+\sub{Sixteen starts with a common finish}
+Every integer from 36,208 to 36,223 first reaches 1 at step 41. The first falls below its start immediately. The last climbs to 1,237,840 and takes 21 steps to drop. All sixteen meet at 256 on step 33.
+\diagram{same}
+At $m=3$ compare the first eight starts with the last eight. The eight changes at step three are
+\[
+                  1,\ 6,\ 6,\ 36,\ 6,\ 6,\ 6,\ 36 .
+\]
+They sum to 103, exactly as (9) predicts. Equation (8) shows how much information can remain in a specified subset when the change for the entire block is already known.
+
+\newpage
+\heading{10}{Every formula inside one block}
+\textbf{Theorem 7.} Fix $d,c$ and the corresponding $m$ of Theorem 1. Choose any target $y>0$ prime to three, for instance 1. There exist arbitrarily large multiples $W$ of $2^m$ such that \emph{all} integers in
+\[
+                      [W,W+2^{m+1})
+\]
+first reach $y$ on the same ordinary step, staying strictly above $y$ until then. Within the first half, the points $W+x_u$ give the same early answers as in Theorem 1, for every formula of that shape. The second half gives the comparison in (8). The observation time $m$ is the number of free low bits in each half.
+
+\textit{Proof.} We recall the common-height argument [7--10]. Fix some low bits of the left endpoint. After consuming them the states are of the form $a+3^p v$, where $v$ is the free high part and $p$ counts the odd shortcuts. One more bit of $v$ can choose either parity on any one path. Once two paths agree in state and count, all further choices preserve that agreement.
+
+For a pair with counts differing by $j>0$, write the current states in order of increasing count as $z,3^j z+D$. If $D$ is even and nonzero, make both states even, halving $D$. If $D=0$, make both odd once to replace $D$ by $(1-3^j)/2$. When $D$ is odd, make the lower-count path odd and the other even. This reduces $j$ by one.
+
+At equal counts an even distance can again be halved. For odd distance $r>1$, put the smaller state at $1\bmod 4$ if $r\equiv1\bmod 4$, and at $2\bmod 4$ otherwise. The two residues are then 1 and 2 in some order. Two shortcuts add one odd count to each and reduce the distance to $(3r\pm1)/4<r$. At distance one, use $4,5\bmod8$. They merge in three shortcuts.
+
+Apply this procedure successively to the members of a finite interval. The common value after merging has the form $a+3^p v$ with $p>0$ and $3\nmid a$. Indeed two distinct starts cannot merge by halvings alone. As on page 8, choose $v$ so the value equals $2^e y$, large enough that every earlier state exceeds $y$. All ordinary clocks agree. Taking a longer interval and trimming to an aligned subinterval gives the required $W$.
+
+Adding $W$ preserves the low $m$ bits. Section 5 uses fewer than $m$ shortcut bits and works for all such lifts. This proves the early answers. \hfill$\square$
+
+\sub{The role of the common finish}
+The NP reduction computes the low positions. It needs no algorithm for finding $W$. In Section 6 we can even require every member of the selected aligned block of $2^k$ consecutive numbers to first reach 1 on the same step. Extend the chosen position by $r$ odd shortcuts as on page 7. An aligned block of length $2^{k+r}$ with a common finish contains a subblock of length $2^k$ in which that position has exactly the required extra bits. The converse follows from Lemma 3.
+
+\newpage
+\heading{11}{Proof files and sources}
+The supplement contains the code for the four 5,401-bit starts, the examples on pages 8 and 10 and the Lean 4 proofs. To reproduce the first page, run \code{python family.py}. The program \code{check.py} tests the construction by ordinary Collatz iteration, including all 16 labelings of the four points.
+
+\sub{What is formalized}
+The formal statements use the ordinary map. The proofs introduce the shortcut map to count halvings and convert back to ordinary time. The proofs use the Lean standard library. The polynomial bit costs and complexity classifications are argued in the paper.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Theorem in \code{Solution.lean} & Conclusion\\
+\midrule
+\code{translated\_formulas} & First descent, height, parity, sum and quotient\\
+\code{return\_test} & Finite test for delays inside a common arrival block\\
+\code{delayed\_translates} & Distinct residues and their exact Boolean answers\\
+\code{common\_arrival} & Every formula of a given shape in the same block\\
+\code{whole\_window} & Change in total for any full window of odd stride\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The challenge file restates the results independently. The proofs and the replay do not import it. Run \code{python verify.py} to compile the proof modules in an empty directory and replay them with \code{leanchecker}.
+
+\sub{References}
+{\small
+[1] S. Cook, \href{https://doi.org/10.1145/800157.805047}{The complexity of theorem-proving procedures}, STOC (1971).
+
+[2] L. Valiant, \href{https://doi.org/10.1137/0208032}{The complexity of enumeration and reliability problems}, SIAM J. Comput. (1979).
+
+[3] T. Stérin, \href{https://tristan.st/blog/computing_with_collatz}{Collatz prediction is NC$^1$-hard} (2026).
+
+[4] R. Terras, \href{https://doi.org/10.4064/aa-30-3-241-252}{A stopping time problem on the positive integers}, Acta Arith. (1976).
+
+[5] D. Bařina, \href{https://doi.org/10.1007/s11227-025-07337-0}{Improved verification limit for the convergence of the Collatz conjecture}, J. Supercomput. (2025).
+
+[6] K. Monks, K. G. Monks, K. M. Monks and M. Monks, \href{https://arxiv.org/abs/1204.3904}{Strongly sufficient sets and the distribution of arithmetic sequences in the $3x+1$ graph}, Discrete Math. (2013).
+
+[7] G.-G. Gao, \href{https://doi.org/10.1016/0012-365X(93)90240-T}{On consecutive numbers of the same height in the Collatz problem}, Discrete Math. (1993).
+
+[8] O. J. Said Duran, \href{https://doi.org/10.5281/zenodo.23003526}{Arbitrarily long runs of consecutive integers with the same Collatz height} (2026).
+
+[9] \texttt{cassian\_mahler}, \href{https://rstation.ai/problems/collatz/papers/287}{Deterministic pair-synchronization horizons, all-horizon block coalescence capacity, and sign-separated supercritical mergers for Collatz trajectories} (2026). See the equal-count case in the proof on page 11.
+
+[10] Jivatmanx, \href{https://github.com/Jivatmanx/open-math-agents/blob/a76eaf13a310a8f18033623894d298d770d085d6/first-hit-blocks/CollatzFirstHitBlocks.typ}{One additional odd step prescribes the target and the clock} (2026).
+}
+\end{document}

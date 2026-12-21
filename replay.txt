@@ -1,0 +1,77 @@
+Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Path cc6356cf8dbaef6ffd0867f661b57adc5f738726f1309d2fccfa262bde72f228
+Low b600af6f61479855a64a30a9169e4d9fe78b588d520683adb498853dbe4b8354
+Cuts 94092000e5af082c9d4a202c91d10dbd720d0a90bd90bc0061f74e889eb98659
+Ruler 172e6b8b66e4cc002258b527dc39734d33fa48f337c02c716b66abefef001d3a
+Gates ba6709d432acc1f876efcecbcc47df96263e8d56a73fb4e11b9fc2640b65b7b9
+'FamilyDrop.gate' depends on axioms: [propext]
+'FamilyDrop.execute' depends on axioms: [propext, Quot.sound]
+Logic 96b1894fa30575e29b479456753d8d8d08f26c5efb9acc71a9b4c6d3f162adfd
+'FamilyDrop.evaluate' depends on axioms: [propext, Quot.sound]
+Linear 9dbf3c16785f6c347fcaf6a54187c183d225a5f90f23879d3185681a43257529
+Compile 41419702ae47fb7a358d6d2ed4e84a7297a1f0dfe46afbcc4e2e7a0f7513a4db
+Deadline 972bb066935585e911070de93886eb79e631aa698bb379cada8724d749a65011
+Outcome 87a26a995ee59294149fd3d78004b63c006526256fb9ee2435e4ee724a33d570
+'FamilyDrop.truth_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+Family df6a150aadf26862d0a5a78d9b7b3046bdeacb89ea5419e548c4b4a3d90297a8
+'FamilyDrop.family' depends on axioms: [propext, Classical.choice, Quot.sound]
+Height c1aaebcd5d8a49e66bafc2bba6bdc5cd18887455839edad554ba3c604070fd1b
+'FamilyDrop.height_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Universal 993c34709e8859bacb142626d7ffc7143bdcbb9190ebb4044323b6255a8dde6d
+'FamilyDrop.translates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Sum 7b4ff5345650bc38e337d3a2c9d06af571195cd9b52fcccd28fc6771474b0107
+'FamilyDrop.count_from_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.growth_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Tail 9a12c3f8d4c57fbd22f85d048181dfe509d79551b71b2d7df4ce134589652dc6
+'FamilyDrop.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.high_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.infinite_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+Readback 1a31ebfcf7b8d2d7c0a35433d0b76e1b5342fcb220ab96c577c23f715958140c
+'FamilyDrop.distinct_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Target 961f1bcaaec4f1fc9f272271c8885604deeaf872d17c68c5a14b16eb7f8a9331
+'FamilyDrop.route_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.every_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+Pairing 230c47f537cc6297296276e5e43f0a80064124004a8ebc86780a0744c1a30228
+'FamilyDrop.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Blocks 13237986b16a8e0eaaaf051ee02429a2ae53deca0c25b18f60fb920f2b6340b9
+'FamilyDrop.aligned_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.aligned_late' depends on axioms: [propext, Classical.choice, Quot.sound]
+Together 68397ea00c84356092cc85e69ff19e09dfb2c3ee3fdfc7143c3472def7cfd08b
+Difference ca9649047f4cc8edf034d21edbb9982c7eaf95737259df253697f680611dd86d
+'FamilyDrop.exact_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.one_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+Full b5f3229e874a89bba804734d60c53f06c82843a03e41cf7e33b2a69272d9696d
+'FamilyDrop.window_difference' depends on axioms: [propext, Quot.sound]
+'FamilyDrop.closed_form' depends on axioms: [propext, Quot.sound]
+Solution 7a72429960515908336f98165f2ca46d6ad769d1f51a74e496643075655ac9c4
+Audit 88f993f7b955e7b647422f65e96e502d17e5f55e34d41e698719dd37a26703e3
+'FamilyDrop.translated_formulas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.return_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.delayed_translates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.common_arrival' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FamilyDrop.whole_window' depends on axioms: [propext, Quot.sound]
+replaying Path
+replaying Low
+replaying Cuts
+replaying Ruler
+replaying Gates
+replaying Logic
+replaying Linear
+replaying Compile
+replaying Deadline
+replaying Outcome
+replaying Family
+replaying Height
+replaying Universal
+replaying Sum
+replaying Tail
+replaying Readback
+replaying Target
+replaying Pairing
+replaying Blocks
+replaying Together
+replaying Difference
+replaying Full
+replaying Solution
+replaying Audit
+PASS 24 fresh compiles and kernel replays

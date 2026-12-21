@@ -1,0 +1,114 @@
+version: v0.4
+project:
+  name: "Boolean formulas in Collatz trajectories with a common first arrival"
+  description: |
+    A single translation of a fixed geometric set of starting integers
+    encodes all assignments of a Boolean formula. Their first descent,
+    height and parity at prescribed times distinguish satisfying assignments.
+    One integer division recovers the solution count from the sum of heights.
+    All formulas of the same dimensions can be represented inside one
+    consecutive block whose members first reach 1 on the same step.
+    A finite slope test detects arbitrarily late first descents in such
+    blocks. A separate closed form describes the change in the sum of
+    iterates over a full dyadic window of any odd stride.
+  authors:
+  - Rahil Banthia
+  license: Apache-2.0
+  responsible_maintainers:
+  - Rahil Banthia
+classification:
+  arxiv:
+  - math.NT
+  - cs.CC
+  msc2020:
+  - 11B83
+  - 68Q17
+sources:
+- title: "Searching for slow Collatz starts"
+  authors:
+  - Rahil Banthia
+  type: original-proof
+  relationship: other
+  note: |
+    The note in output/pdf/families.pdf and the proofs were developed together.
+    Sections 1 and 3 through 10 give the mathematical arguments for the five
+    comparison statements.
+- title: "Collatz prediction is NC^1-hard"
+  id: https://tristan.st/blog/computing_with_collatz
+  authors:
+  - Tristan Stérin
+  type: other
+  relationship: adapts
+  note: |
+    The equal-count inverse construction is used with different three-state
+    transitions. Each input bit enters with the same coefficient regardless
+    of the literal, allowing a translation of one geometric pattern.
+- title: "A stopping time problem on the positive integers"
+  id: https://doi.org/10.4064/aa-30-3-241-252
+  authors:
+  - Riho Terras
+  type: paper
+  relationship: background
+  note: The shortcut slope and parity classes in Section 6.
+- title: "Strongly sufficient sets and the distribution of arithmetic sequences in the 3x+1 graph"
+  id: https://arxiv.org/abs/1204.3904
+  type: paper
+  relationship: background
+  note: Section 7 gives a direct proof for the required moduli.
+- title: "Arbitrarily long runs of consecutive integers with the same Collatz height"
+  id: https://doi.org/10.5281/zenodo.23003526
+  type: paper
+  relationship: background
+  note: Prior common-height result discussed in Section 10.
+- title: "Deterministic pair-synchronization horizons, all-horizon block coalescence capacity, and sign-separated supercritical mergers for Collatz trajectories"
+  id: https://rstation.ai/problems/collatz/papers/287
+  type: other
+  relationship: background
+  note: Pair reduction at equal odd counts.
+- title: "One additional odd step prescribes the target and the clock"
+  id: https://github.com/Jivatmanx/open-math-agents/blob/a76eaf13a310a8f18033623894d298d770d085d6/first-hit-blocks/CollatzFirstHitBlocks.typ
+  type: other
+  relationship: background
+  note: Prescribed destinations for blocks.
+related_formalizations: []
+status:
+  scope: |
+    Solution.lean proves translated_formulas, return_test, delayed_translates,
+    common_arrival and whole_window. Challenge.lean gives the independent
+    statements for Comparator. The Lean code imports only Std and the proof
+    modules in this repository.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - OpenAI GPT-6
+    framework: Codex
+    tool_setup: |
+      Derived the constructions, searched for finite transition tables,
+      developed the Lean proofs, wrote the note and prepared the comparison.
+      Separate agents checked the mathematics and examples.
+  - method: agent
+    models:
+    - Gemini 4 Neon
+    framework: Antigravity
+    tool_setup: Mathematical and editorial feedback on the draft.
+  notes: Rahil Banthia directed the project and maintains the work.
+fidelity:
+  divergences: |
+    The bit complexity, complexity classes and density corollary are paper
+    arguments. The common arrival result is existential. It uses the
+    observation time of the low positions before adding the common shift.
+    It does not claim an efficient algorithm to find that shift.
+review:
+  status: agent-reviewed
+  notes: |
+    All five theorems passed independent local Lean kernel replay. The
+    examples were checked separately by ordinary iteration. The independent
+    mathematical read of the earlier draft covered the translation, quotient
+    and residue tests. Common first arrivals were added afterwards.

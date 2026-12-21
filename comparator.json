@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FamilyDrop.translated_formulas",
+    "FamilyDrop.return_test",
+    "FamilyDrop.delayed_translates",
+    "FamilyDrop.common_arrival",
+    "FamilyDrop.whole_window"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

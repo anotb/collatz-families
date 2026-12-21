@@ -1,0 +1,17 @@
+name = "CollatzFamilies"
+version = "1.0.0"
+defaultTargets = ["Audit"]
+
+[[lean_lib]]
+name = "Full"
+srcDir = "lean"
+globs = ["Path","Low","Cuts","Ruler","Gates","Logic","Linear","Compile","Deadline","Outcome","Family","Height","Universal","Sum","Tail","Readback","Target","Pairing","Blocks","Together","Difference","Full"]
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Audit"

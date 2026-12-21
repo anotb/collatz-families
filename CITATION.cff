@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the paper or the version of the Lean proofs you used."
+title: "Searching for slow Collatz starts"
+authors:
+  - family-names: Banthia
+    given-names: Rahil
+type: software
+license: Apache-2.0
+version: 1.0.0
+repository-code: "https://github.com/anotb/collatz-families"
+preferred-citation:
+  type: generic
+  title: "Searching for slow Collatz starts"
+  authors:
+    - family-names: Banthia
+      given-names: Rahil
+  year: 2026
+  notes: "Research note in output/pdf/families.pdf."
