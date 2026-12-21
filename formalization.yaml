@@ -38,7 +38,7 @@ sources:
   authors:
   - Tristan Stérin
   type: other
-  relationship: adapts
+  relationship: background
   note: |
     The equal-count inverse construction is used with different three-state
     transitions. Each input bit enters with the same coefficient regardless
