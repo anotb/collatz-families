@@ -125,7 +125,15 @@ theorem full_stride (m : Nat) : ∀ a d, d%2=1 → full m a d=mass m := by
       omega
 
 def sumWindow (m a d : Nat) :=
-  span (fun i => atStep m (a+d*i)) (2^m)
+  ((List.range (2^m)).map (fun i => atStep m (a+d*i))).sum
+
+private theorem as_span (m a d : Nat) :
+    sumWindow m a d = span (fun i => atStep m (a+d*i)) (2^m) := by
+  have aux (n : Nat) (f : Nat → Nat) : ((List.range n).map f).sum=span f n := by
+    induction n with
+    | zero => simp [span]
+    | succ n ih => rw [List.range_succ,List.map_append,List.sum_append,ih,span];simp
+  exact aux _ _
 
 private theorem span_distrib (f g : Nat → Nat) (n : Nat) :
     span (fun i => f i + g i) n = span f n + span g n := by
@@ -136,7 +144,8 @@ private theorem span_distrib (f g : Nat → Nat) (n : Nat) :
 theorem window_difference (m a d : Nat) (hd : d%2=1) :
     sumWindow m (a+2^m) d = sumWindow m a d + mass m := by
   rw [←full_stride m a d hd]
-  unfold sumWindow full
+  rw [as_span,as_span]
+  unfold full
   rw [← span_distrib]
   apply congrArg (fun f => span f (2^m))
   funext i

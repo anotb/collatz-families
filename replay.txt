@@ -40,7 +40,7 @@ Together 68397ea00c84356092cc85e69ff19e09dfb2c3ee3fdfc7143c3472def7cfd08b
 Difference ca9649047f4cc8edf034d21edbb9982c7eaf95737259df253697f680611dd86d
 'FamilyDrop.exact_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FamilyDrop.one_block' depends on axioms: [propext, Classical.choice, Quot.sound]
-Full b5f3229e874a89bba804734d60c53f06c82843a03e41cf7e33b2a69272d9696d
+Full ccec5087837403aacb99fc481e07a26e84f28fcff6a2d76027341b45770be8ca
 'FamilyDrop.window_difference' depends on axioms: [propext, Quot.sound]
 'FamilyDrop.closed_form' depends on axioms: [propext, Quot.sound]
 Solution 7a72429960515908336f98165f2ca46d6ad769d1f51a74e496643075655ac9c4

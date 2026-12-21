@@ -80,12 +80,8 @@ def BlockLate (k b y : Nat) : Prop :=
   ∀ t L, ∃ x j, L≤x ∧ x%2^k=0 ∧
     (∀ i, i<2^k → First (x+i) y j) ∧ Above (x+b%2^k) t
 
-def span (f : Nat → Nat) : Nat → Nat
-  | 0 => 0
-  | n+1 => span f n+f n
-
 def sumWindow (m a d : Nat) :=
-  span (fun i => atStep m (a+d*i)) (2^m)
+  ((List.range (2^m)).map (fun i => atStep m (a+d*i))).sum
 
 /-- One scale for every formula of a given shape. Only the translation
 A changes. Integer division of the total recovers the number of solutions. -/
